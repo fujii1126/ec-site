@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MONO SHOP - オンラインストア</title>
+  <style>
+    /* ===== Reset & Base ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Helvetica Neue", "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      color: #333; background: #f8f8f8; line-height: 1.6;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; border: none; font-family: inherit; }
+    img { max-width: 100%; display: block; }
+
+    /* ===== Header ===== */
+    header {
+      background: #fff; border-bottom: 1px solid #e0e0e0;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 20px;
+      display: flex; align-items: center; justify-content: space-between; height: 64px;
+    }
+    .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: 2px; }
+    .logo span { color: #e63946; }
+    nav { display: flex; gap: 24px; }
+    nav a { font-size: 0.9rem; font-weight: 500; transition: color .2s; }
+    nav a:hover { color: #e63946; }
+    .header-actions { display: flex; align-items: center; gap: 16px; }
+    .cart-btn {
+      position: relative; background: none; font-size: 1.4rem; padding: 4px;
+    }
+    .cart-badge {
+      position: absolute; top: -4px; right: -8px;
+      background: #e63946; color: #fff; font-size: 0.65rem; font-weight: 700;
+      width: 18px; height: 18px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .search-box {
+      display: flex; align-items: center; background: #f0f0f0;
+      border-radius: 20px; padding: 6px 14px; gap: 6px;
+    }
+    .search-box input {
+      border: none; background: transparent; outline: none;
+      font-size: 0.85rem; width: 160px;
+    }
+
+    /* ===== Hero ===== */
+    .hero {
+      background: linear-gradient(135deg, #1d3557, #457b9d);
+      color: #fff; text-align: center; padding: 80px 20px;
+    }
+    .hero h1 { font-size: 2.4rem; font-weight: 800; margin-bottom: 12px; }
+    .hero p { font-size: 1.1rem; opacity: .85; margin-bottom: 28px; }
+    .hero-btn {
+      display: inline-block; background: #e63946; color: #fff;
+      padding: 14px 36px; border-radius: 30px; font-size: 1rem; font-weight: 600;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .hero-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(230,57,70,.4); }
+
+    /* ===== Section ===== */
+    .section { max-width: 1200px; margin: 0 auto; padding: 48px 20px; }
+    .section-title {
+      font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; text-align: center;
+    }
+    .section-sub {
+      text-align: center; color: #888; font-size: 0.9rem; margin-bottom: 36px;
+    }
+
+    /* ===== Categories ===== */
+    .categories {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px;
+    }
+    .cat-card {
+      background: #fff; border-radius: 12px; padding: 28px 16px;
+      text-align: center; transition: transform .2s, box-shadow .2s;
+      border: 1px solid #eee;
+    }
+    .cat-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+    .cat-icon { font-size: 2.2rem; margin-bottom: 10px; }
+    .cat-card h3 { font-size: 0.95rem; font-weight: 600; }
+
+    /* ===== Products ===== */
+    .products {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px;
+    }
+    .product-card {
+      background: #fff; border-radius: 12px; overflow: hidden;
+      border: 1px solid #eee; transition: transform .2s, box-shadow .2s;
+    }
+    .product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+    .product-img {
+      height: 220px; background: #e9ecef;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.5rem; color: #adb5bd; position: relative;
+    }
+    .product-badge {
+      position: absolute; top: 12px; left: 12px;
+      background: #e63946; color: #fff; font-size: 0.7rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 12px;
+    }
+    .product-info { padding: 16px; }
+    .product-info h3 { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+    .product-info .brand { font-size: 0.8rem; color: #888; margin-bottom: 8px; }
+    .product-price {
+      display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px;
+    }
+    .product-price .current { font-size: 1.2rem; font-weight: 700; color: #e63946; }
+    .product-price .original {
+      font-size: 0.85rem; color: #aaa; text-decoration: line-through;
+    }
+    .stars { color: #f4a261; font-size: 0.85rem; margin-bottom: 12px; }
+    .add-cart-btn {
+      width: 100%; padding: 10px; background: #1d3557; color: #fff;
+      border-radius: 8px; font-size: 0.9rem; font-weight: 600;
+      transition: background .2s;
+    }
+    .add-cart-btn:hover { background: #457b9d; }
+
+    /* ===== Banner ===== */
+    .banner {
+      background: linear-gradient(135deg, #f4a261, #e76f51);
+      color: #fff; border-radius: 16px; padding: 48px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 20px;
+    }
+    .banner h2 { font-size: 1.8rem; font-weight: 800; }
+    .banner p { opacity: .9; margin-top: 8px; }
+    .banner-btn {
+      background: #fff; color: #e76f51; padding: 12px 32px;
+      border-radius: 30px; font-weight: 700; transition: transform .2s;
+    }
+    .banner-btn:hover { transform: scale(1.05); }
+
+    /* ===== Features ===== */
+    .features {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px;
+    }
+    .feature-card { text-align: center; padding: 24px; }
+    .feature-icon { font-size: 2rem; margin-bottom: 12px; }
+    .feature-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+    .feature-card p { font-size: 0.85rem; color: #888; }
+
+    /* ===== Cart Modal ===== */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4);
+      z-index: 200; justify-content: flex-end;
+    }
+    .modal-overlay.active { display: flex; }
+    .cart-modal {
+      background: #fff; width: 400px; max-width: 90vw; height: 100vh;
+      padding: 24px; overflow-y: auto;
+      animation: slideIn .3s ease;
+    }
+    @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    .cart-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #eee;
+    }
+    .cart-header h2 { font-size: 1.2rem; }
+    .close-btn { background: none; font-size: 1.5rem; color: #888; }
+    .cart-item {
+      display: flex; gap: 12px; padding: 12px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .cart-item-img {
+      width: 60px; height: 60px; background: #e9ecef; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .cart-item-info { flex: 1; }
+    .cart-item-info h4 { font-size: 0.9rem; margin-bottom: 4px; }
+    .cart-item-info .cart-item-price { font-size: 0.85rem; color: #e63946; font-weight: 600; }
+    .cart-item-actions { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    .qty-btn {
+      width: 26px; height: 26px; border-radius: 50%; background: #f0f0f0;
+      font-size: 0.9rem; display: flex; align-items: center; justify-content: center;
+    }
+    .qty-btn:hover { background: #ddd; }
+    .remove-btn { margin-left: auto; color: #aaa; font-size: 0.8rem; background: none; }
+    .remove-btn:hover { color: #e63946; }
+    .cart-empty { text-align: center; padding: 40px 0; color: #aaa; }
+    .cart-total {
+      margin-top: 20px; padding-top: 16px; border-top: 2px solid #333;
+      display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 700;
+    }
+    .checkout-btn {
+      width: 100%; margin-top: 20px; padding: 14px;
+      background: #e63946; color: #fff; border-radius: 8px;
+      font-size: 1rem; font-weight: 700; transition: background .2s;
+    }
+    .checkout-btn:hover { background: #c1121f; }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: #1d3557; color: #fff; padding: 12px 24px; border-radius: 8px;
+      font-size: 0.9rem; font-weight: 500; opacity: 0; transition: all .3s; z-index: 300;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* ===== Footer ===== */
+    footer {
+      background: #1d3557; color: #cbd5e1; padding: 48px 20px 24px;
+    }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px;
+    }
+    .footer-col h3 { color: #fff; font-size: 1rem; margin-bottom: 16px; }
+    .footer-col p, .footer-col a { font-size: 0.85rem; display: block; margin-bottom: 8px; }
+    .footer-col a:hover { color: #fff; }
+    .footer-bottom {
+      max-width: 1200px; margin: 32px auto 0; padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,.15);
+      text-align: center; font-size: 0.8rem; opacity: .7;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 768px) {
+      nav { display: none; }
+      .hero h1 { font-size: 1.6rem; }
+      .hero { padding: 48px 20px; }
+      .banner { text-align: center; justify-content: center; }
+      .banner h2 { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="header-inner">
+    <a href="#" class="logo">MONO<span>SHOP</span></a>
+    <nav>
+      <a href="#">ホーム</a>
+      <a href="#products">商品一覧</a>
+      <a href="#">新着</a>
+      <a href="#">セール</a>
+      <a href="#">お問い合わせ</a>
+    </nav>
+    <div class="header-actions">
+      <div class="search-box">
+        <span>&#128269;</span>
+        <input type="text" placeholder="商品を検索..." id="searchInput">
+      </div>
+      <button class="cart-btn" onclick="toggleCart()">
+        &#128722;
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <h1>あなたの暮らしを、もっと豊かに。</h1>
+  <p>厳選されたアイテムをお手頃価格でお届けします</p>
+  <a href="#products" class="hero-btn">商品を見る</a>
+</section>
+
+<!-- Categories -->
+<div class="section">
+  <h2 class="section-title">カテゴリー</h2>
+  <p class="section-sub">お探しのジャンルから商品を見つけましょう</p>
+  <div class="categories">
+    <div class="cat-card" onclick="filterCategory('electronics')">
+      <div class="cat-icon">&#128187;</div>
+      <h3>ガジェット</h3>
+    </div>
+    <div class="cat-card" onclick="filterCategory('fashion')">
+      <div class="cat-icon">&#128085;</div>
+      <h3>ファッション</h3>
+    </div>
+    <div class="cat-card" onclick="filterCategory('interior')">
+      <div class="cat-icon">&#127968;</div>
+      <h3>インテリア</h3>
+    </div>
+    <div class="cat-card" onclick="filterCategory('outdoor')">
+      <div class="cat-icon">&#9968;</div>
+      <h3>アウトドア</h3>
+    </div>
+    <div class="cat-card" onclick="filterCategory('book')">
+      <div class="cat-icon">&#128218;</div>
+      <h3>書籍</h3>
+    </div>
+    <div class="cat-card" onclick="filterCategory('all')">
+      <div class="cat-icon">&#128300;</div>
+      <h3>すべて見る</h3>
+    </div>
+  </div>
+</div>
+
+<!-- Products -->
+<div class="section" id="products">
+  <h2 class="section-title">人気商品</h2>
+  <p class="section-sub">今もっとも売れているアイテムをチェック</p>
+  <div class="products" id="productGrid"></div>
+</div>
+
+<!-- Banner -->
+<div class="section">
+  <div class="banner">
+    <div>
+      <h2>冬のクリアランスセール</h2>
+      <p>対象商品が最大50%OFF &#127881;</p>
+    </div>
+    <a href="#products" class="banner-btn">セール会場へ</a>
+  </div>
+</div>
+
+<!-- Features -->
+<div class="section">
+  <h2 class="section-title">選ばれる理由</h2>
+  <p class="section-sub">MONO SHOPが支持される4つのポイント</p>
+  <div class="features">
+    <div class="feature-card">
+      <div class="feature-icon">&#128666;</div>
+      <h3>送料無料</h3>
+      <p>5,000円以上のお買い物で全国送料無料</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#128274;</div>
+      <h3>安心決済</h3>
+      <p>SSL暗号化で安全にお支払い</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#128259;</div>
+      <h3>返品対応</h3>
+      <p>30日以内なら返品・交換が可能</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#128172;</div>
+      <h3>サポート</h3>
+      <p>専任スタッフが丁寧に対応</p>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col">
+      <h3>MONO<span style="color:#e63946">SHOP</span></h3>
+      <p>厳選された商品を、あなたの元へ。<br>品質と価格にこだわったオンラインストアです。</p>
+    </div>
+    <div class="footer-col">
+      <h3>ショッピング</h3>
+      <a href="#">新着商品</a>
+      <a href="#">人気ランキング</a>
+      <a href="#">セール商品</a>
+      <a href="#">ギフト</a>
+    </div>
+    <div class="footer-col">
+      <h3>サポート</h3>
+      <a href="#">よくある質問</a>
+      <a href="#">配送について</a>
+      <a href="#">返品・交換</a>
+      <a href="#">お問い合わせ</a>
+    </div>
+    <div class="footer-col">
+      <h3>会社情報</h3>
+      <a href="#">会社概要</a>
+      <a href="#">利用規約</a>
+      <a href="#">プライバシーポリシー</a>
+      <a href="#">特定商取引法に基づく表記</a>
+    </div>
+  </div>
+  <div class="footer-bottom">&copy; 2026 MONO SHOP. All rights reserved.</div>
+</footer>
+
+<!-- Cart Modal -->
+<div class="modal-overlay" id="cartModal" onclick="closeCartOutside(event)">
+  <div class="cart-modal">
+    <div class="cart-header">
+      <h2>&#128722; ショッピングカート</h2>
+      <button class="close-btn" onclick="toggleCart()">&times;</button>
+    </div>
+    <div id="cartItems"></div>
+    <div id="cartFooter"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ===== Product Data =====
+  const products = [
+    { id: 1, name: "ワイヤレスヘッドホン", brand: "SoundTech", price: 12800, original: 16800, badge: "SALE", icon: "🎧", stars: 5, category: "electronics" },
+    { id: 2, name: "ミニマル腕時計", brand: "TIMECRAFT", price: 24800, original: null, badge: "NEW", icon: "⌚", stars: 4, category: "fashion" },
+    { id: 3, name: "レザーバックパック", brand: "UrbanCarry", price: 18500, original: 22000, badge: "SALE", icon: "🎒", stars: 5, category: "fashion" },
+    { id: 4, name: "スマートスピーカー", brand: "HomeTech", price: 8900, original: null, badge: null, icon: "🔊", stars: 4, category: "electronics" },
+    { id: 5, name: "北欧デスクランプ", brand: "LightCraft", price: 6400, original: 8200, badge: "SALE", icon: "💡", stars: 5, category: "interior" },
+    { id: 6, name: "アウトドアチェア", brand: "CampStyle", price: 9800, original: null, badge: "NEW", icon: "🪑", stars: 4, category: "outdoor" },
+    { id: 7, name: "プログラミング入門書", brand: "TechBooks", price: 2800, original: null, badge: null, icon: "📘", stars: 5, category: "book" },
+    { id: 8, name: "ポータブル充電器", brand: "PowerUp", price: 4500, original: 5800, badge: "SALE", icon: "🔋", stars: 4, category: "electronics" },
+  ];
+
+  let cart = [];
+  let currentFilter = "all";
+
+  // ===== Render Products =====
+  function renderProducts(filter = "all") {
+    currentFilter = filter;
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const grid = document.getElementById("productGrid");
+    const filtered = products.filter(p => {
+      const matchCat = filter === "all" || p.category === filter;
+      const matchSearch = p.name.toLowerCase().includes(search) || p.brand.toLowerCase().includes(search);
+      return matchCat && matchSearch;
+    });
+
+    grid.innerHTML = filtered.map(p => `
+      <div class="product-card">
+        <div class="product-img">
+          ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ""}
+          ${p.icon}
+        </div>
+        <div class="product-info">
+          <p class="brand">${p.brand}</p>
+          <h3>${p.name}</h3>
+          <div class="stars">${"★".repeat(p.stars)}${"☆".repeat(5 - p.stars)}</div>
+          <div class="product-price">
+            <span class="current">&yen;${p.price.toLocaleString()}</span>
+            ${p.original ? `<span class="original">&yen;${p.original.toLocaleString()}</span>` : ""}
+          </div>
+          <button class="add-cart-btn" onclick="addToCart(${p.id})">カートに追加</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function filterCategory(cat) {
+    renderProducts(cat);
+    document.getElementById("products").scrollIntoView({ behavior: "smooth" });
+  }
+
+  // ===== Cart =====
+  function addToCart(id) {
+    const existing = cart.find(c => c.id === id);
+    if (existing) {
+      existing.qty++;
+    } else {
+      cart.push({ id, qty: 1 });
+    }
+    updateCartUI();
+    showToast("カートに追加しました");
+  }
+
+  function removeFromCart(id) {
+    cart = cart.filter(c => c.id !== id);
+    updateCartUI();
+  }
+
+  function changeQty(id, delta) {
+    const item = cart.find(c => c.id === id);
+    if (item) {
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+    }
+    updateCartUI();
+  }
+
+  function updateCartUI() {
+    const badge = document.getElementById("cartBadge");
+    const total = cart.reduce((s, c) => s + c.qty, 0);
+    badge.textContent = total;
+
+    const container = document.getElementById("cartItems");
+    const footer = document.getElementById("cartFooter");
+
+    if (cart.length === 0) {
+      container.innerHTML = `<div class="cart-empty">カートは空です</div>`;
+      footer.innerHTML = "";
+      return;
+    }
+
+    container.innerHTML = cart.map(c => {
+      const p = products.find(pr => pr.id === c.id);
+      return `
+        <div class="cart-item">
+          <div class="cart-item-img">${p.icon}</div>
+          <div class="cart-item-info">
+            <h4>${p.name}</h4>
+            <p class="cart-item-price">&yen;${(p.price * c.qty).toLocaleString()}</p>
+            <div class="cart-item-actions">
+              <button class="qty-btn" onclick="changeQty(${p.id}, -1)">−</button>
+              <span>${c.qty}</span>
+              <button class="qty-btn" onclick="changeQty(${p.id}, 1)">+</button>
+              <button class="remove-btn" onclick="removeFromCart(${p.id})">削除</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const totalPrice = cart.reduce((s, c) => {
+      const p = products.find(pr => pr.id === c.id);
+      return s + p.price * c.qty;
+    }, 0);
+
+    footer.innerHTML = `
+      <div class="cart-total">
+        <span>合計</span>
+        <span>&yen;${totalPrice.toLocaleString()}</span>
+      </div>
+      <button class="checkout-btn" onclick="checkout()">レジに進む</button>
+    `;
+  }
+
+  function toggleCart() {
+    document.getElementById("cartModal").classList.toggle("active");
+  }
+
+  function closeCartOutside(e) {
+    if (e.target === e.currentTarget) toggleCart();
+  }
+
+  function checkout() {
+    if (cart.length === 0) return;
+    showToast("ご注文ありがとうございます！");
+    cart = [];
+    updateCartUI();
+    toggleCart();
+  }
+
+  // ===== Toast =====
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2000);
+  }
+
+  // ===== Search =====
+  document.getElementById("searchInput").addEventListener("input", () => {
+    renderProducts(currentFilter);
+  });
+
+  // ===== Init =====
+  renderProducts();
+</script>
+</body>
+</html>
